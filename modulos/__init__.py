@@ -2,6 +2,8 @@ import os
 import faster_whisper
 from pathlib import Path
 import subprocess
+from dotenv import load_dotenv
+load_dotenv()
 
 def _processo_esta_rodando(nome_exe: str) -> bool:
   """Retorna True se um processo com o nome informado estiver ativo."""
@@ -17,8 +19,8 @@ def _processo_esta_rodando(nome_exe: str) -> bool:
 
 def ligando_LLM():
     import time
-    voicebox = [r'C:\Program Files\Voicebox\voicebox.exe']
-    ollama = [r'C:\Users\g1809\AppData\Local\Programs\Ollama\ollama app.exe']
+    voicebox = [os.getenv('voicebox_exe')]
+    ollama = [os.getenv('ollama_exe')]
     if not _processo_esta_rodando("voicebox.exe"):
         subprocess.Popen(voicebox)
 

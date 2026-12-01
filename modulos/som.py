@@ -3,10 +3,13 @@ import requests
 from pathlib import Path
 import time
 import sqlite3
+import os
+from dotenv import load_dotenv
+load_dotenv
 
 class VoiceBox:
     def __init__(self):
-        self.url = 'http://127.0.0.1:17493'
+        self.url = os.getenv('voicebox_api')
         self.headers = {
                     "Content-Type": "application/json",
                     "X-Voicebox-Client-Id": 'teste',
@@ -15,7 +18,7 @@ class VoiceBox:
         pass
 
     def limpa_pasta_audios(self):
-        pasta = Path(r'C:\Users\g1809\AppData\Roaming\sh.voicebox.app\generations')
+        pasta = Path(os.getenv('voicebox_generations'))
         # total = sum(1 for _ in pasta.iterdir())
         # if total >= 5:
         self.limpa_tables_audios()
@@ -26,7 +29,7 @@ class VoiceBox:
                 item.unlink()  # Remove arquivo
 
     def limpa_tables_audios(self):
-        with sqlite3.connect(Path(r"C:\Users\g1809\AppData\Roaming\sh.voicebox.app\voicebox.db")) as con:
+        with sqlite3.connect(Path(os.getenv('voicebox_db'))) as con:
             con.execute('delete from generations;')
             con.execute('delete from generation_versions;')
 
