@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -226,8 +225,3 @@ __marimo__/
 .streamlit/secrets.toml
 
 oq_fazer.txt
-=======
-env
-oq_fazer.txt
-.env
->>>>>>> a025c81 ([feat]: add .env)
