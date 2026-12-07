@@ -22,12 +22,12 @@ def ligando_LLM():
     voicebox = [os.getenv('voicebox_exe')]
     ollama = [os.getenv('ollama_exe')]
     if not _processo_esta_rodando("voicebox.exe"):
-        subprocess.Popen(voicebox)
+        subprocess.Popen(voicebox,creationflags=subprocess.CREATE_NO_WINDOW)
 
     if not _processo_esta_rodando("ollama app.exe") and not _processo_esta_rodando(
       "ollama.exe"
     ):
-        subprocess.Popen(ollama)
+        subprocess.Popen(ollama,creationflags=subprocess.CREATE_NO_WINDOW)
 
 def registrar_dlls_nvidia():
     # Registra as pastas */bin dos pacotes nvidia-* no Windows 11 antes de importar WhisperModel

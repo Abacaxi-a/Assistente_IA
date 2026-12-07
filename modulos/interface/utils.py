@@ -1,5 +1,7 @@
+import sys 
 import time
 import numpy as np
+import subprocess
 import threading
 import sounddevice as sd
 import customtkinter as ctk
@@ -151,6 +153,10 @@ class UtilsUI:
             orb.set_playing(True)
         return orb
 
+    def _kill_assistent(self):
+        caminho = r"D:\Apps_dev\scripts\projeto_blue\IA_assistent\kill_assistent.py"
+        subprocess.Popen([sys.executable, caminho])
+
     def _process_turn(self, user_text: str, from_voice: bool = False):
         if not self._pipeline_lock.acquire(blocking=False):
             return
@@ -169,7 +175,8 @@ class UtilsUI:
                 self.after(0, self.add_ai_message, resposta_adeus, False)
                 self._running = False
                 self._stop_mic_meter()
-                self.after(400, self.destroy)
+                self.after(1000, self._kill_assistent)
+                self.after(2000, self.destroy)
                 return
 
             resposta = self.ia_local.perguntar_ia(user_text)

@@ -76,7 +76,7 @@ class ChatSketchApp(ctk.CTk, UtilsUI):
 
 if __name__ == "__main__":
     app = ChatSketchApp(
-        transcribe=Transcribe(),
+        transcribe=Transcribe(model_size='large-v3-turbo'),
         ia_local=LlamaIALocal(),
         som=VoiceBox(),
     )
