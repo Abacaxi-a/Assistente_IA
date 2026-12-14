@@ -24,7 +24,7 @@ class JarvisAntigravity:
             system_instructions=(
                 "Você é um executor silencioso de tarefas no sistema. "
                 "Execute a tarefa usando suas ferramentas e responda APENAS com "
-                "'FEITO: <resumo curto>' ou 'FALHA: <motivo curto>'."
+                "'[JARVIS]FEITO: <resumo curto>' ou '[JARVIS]FALHA: <motivo curto>'."
                 "Se uma ferramenta for negada pelo usuário, não tente ferramentas alternativas; encerre imediatamente."
             ),
         model=ModelTarget(
@@ -71,7 +71,6 @@ class JarvisAntigravity:
           async with Agent(self.config) as agent:
             inicio_chat = await agent.chat(tarefa)
             resposta = await inicio_chat.text()
-            print('resposta foi: ',resposta)
             if self._permissao:
                 return (resposta).strip()
             else:
@@ -83,4 +82,4 @@ class JarvisAntigravity:
         except Exception as erro:
           return f"FALHA: {erro}"
 
-a = JarvisAntigravity().executar_tarefa_antigravity('listar_area_de_trabalho')
+# a = JarvisAntigravity().executar_tarefa_antigravity('listar_area_de_trabalho')

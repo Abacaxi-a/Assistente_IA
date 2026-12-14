@@ -4,7 +4,7 @@ from modulos.IA_antigravity import JarvisAntigravity
 
 class LlamaIALocal:
     def __init__(self):
-        self.jarvis = JarvisAntigravity
+        self.jarvis = JarvisAntigravity()
         self.jarvis_tools = [self.jarvis.executar_tarefa_antigravity]
         self.historico_conversa = [
             {
@@ -13,12 +13,12 @@ class LlamaIALocal:
                     "Você é uma assistente de voz prática e direta. Responda sempre em "
                     "português e com frases curtas, pois sua resposta será lida em voz alta, "
                     "sem markdown. Considere sempre que 'Jarvis' (ou variações de voz como "
-                    "'jarvis', 'peça pro jarvis', 'peçoa pra jarvis') refere-se ao "
-                    "Antigravity e à ferramenta executar_tarefa_antigravity. Quando o "
-                    "usuário pedir algo que exija execução no sistema ou automação"
-                    "externa e ainda não tiver pedido ao Jarvis, pergunte "
+                    "'jarvis', 'peça pro jarvis', 'peçoa pra jarvis') refere-se a uma tool"
+                    "que usa o Antigravity quando o usuário pedir algo explicitamente para o Jarvis "
+                    "fazer que exija execução no sistema ou automação"
+                    "externa e/ou ainda não tiver pedido ao Jarvis, pergunte "
                     "exatamente: É possível usar o Jarvis nesse caso, você quer que "
-                    "eu use? Se o usuário pedir explicitamente o Jarvis"
+                    "eu use? Se o usuário pedir "
                     "ou confirmar após a sua pergunta"
                 ),
             }
@@ -50,7 +50,9 @@ class LlamaIALocal:
             nome_funcao = i["function"]["name"]
             tarefa_pedida = i['function']['arguments']
             if nome_funcao == 'executar_tarefa_antigravity':
-                return self.jarvis().executar_tarefa_antigravity(tarefa=tarefa_pedida)
+                tarefa_pedida = tarefa_pedida.get('tarefa')
+                result = self.jarvis.executar_tarefa_antigravity(tarefa=tarefa_pedida)
+                return result
             else:
                 return f"Ferramenta desconhecida: {nome_funcao}"
          
@@ -66,12 +68,15 @@ class LlamaIALocal:
 
         if resposta['message'].get('tool_calls'):
             resultado_jarvis = self._call_jarvis(resposta['message']['tool_calls'])
-            self.historico_conversa.append({
-                    "role": "tool",
-                    "content": str(resultado_jarvis),
-                })
-            resposta = ollama.chat(model="llama3.2", messages=self.historico_conversa)
-            texto_resposta = resposta["message"]["content"]
+            if 'FALHA:' in resultado_jarvis:
+                self.historico_conversa.append({
+                        "role": "tool",
+                        "content": f'Resuma detalhadamente esse resultado: {str(resultado_jarvis)}'
+                    })
+                resposta_erro = ollama.chat(model="llama3.2", messages=self.historico_conversa)
+                resultado_jarvis = resposta_erro["message"]["content"]
+
+            texto_resposta = resultado_jarvis
             self.historico_conversa.append({"role": "assistant", "content": texto_resposta})
             return texto_resposta
         else:

@@ -168,7 +168,7 @@ class UtilsUI:
             self.after(0, self.add_user_message, user_text)
 
             texto_limpo = user_text.lower().strip(" .,!?")
-            if from_voice and texto_limpo in EXIT_WORDS:
+            if texto_limpo in EXIT_WORDS:
                 resposta_adeus = "Até mais!"
                 self.som.execute(resposta_adeus)
                 self.som.limpa_pasta_audios()
