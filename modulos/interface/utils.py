@@ -153,6 +153,49 @@ class UtilsUI:
             orb.set_playing(True)
         return orb
 
+    def _tela_autorizacao(self, app, ia, comando):
+        resp = None
+        aguardando = ctk.BooleanVar(master=app, value=True)
+
+        def autoriza(texto, janela):
+            nonlocal resp
+            resp = texto
+            janela.destroy()
+            aguardando.set(False)
+
+        janela = ctk.CTkToplevel(app)
+        janela.title("Tela Secundária")
+        janela.geometry("350x200")
+
+        label = ctk.CTkLabel(
+            janela,
+            text=f"A {ia} pediu permissão para executar o comando:\n{comando}",
+            wraplength=310,
+            justify="center",
+        )
+        label.pack(padx=20, pady=(20, 10))
+
+        btn_confirmar = ctk.CTkButton(
+            janela,
+            text="Confirmar e Fechar",
+            command=lambda: autoriza('s', janela),
+        )
+        btn_confirmar.pack(pady=15)
+
+        btn_nega = ctk.CTkButton(
+            janela,
+            text="Negar",
+            command=lambda: autoriza('n', janela),
+        )
+        btn_nega.pack(pady=15)
+
+        janela.after(100, janela.lift)
+        janela.grab_set()
+        janela.protocol("WM_DELETE_WINDOW", lambda: autoriza(False, janela))
+
+        app.wait_variable(aguardando)
+        return resp
+    
     def _kill_assistent(self):
         caminho = r"D:\Apps_dev\scripts\projeto_blue\IA_assistent\kill_assistent.py"
         subprocess.Popen([sys.executable, caminho])

@@ -2,6 +2,7 @@ import threading
 import customtkinter as ctk
 from modulos.tts import Transcribe
 from modulos.IA_local import LlamaIALocal
+from modulos.IA_antigravity import JarvisAntigravity
 from modulos.som import VoiceBox
 from modulos.interface.utils import UtilsUI
 from modulos.interface.animate_som import InlineAudioOrb
@@ -77,7 +78,8 @@ class ChatSketchApp(ctk.CTk, UtilsUI):
 if __name__ == "__main__":
     app = ChatSketchApp(
         transcribe=Transcribe(model_size='large-v3-turbo'),
-        ia_local=LlamaIALocal(),
+        ia_local=None,
         som=VoiceBox(),
     )
+    app.ia_local = LlamaIALocal(app)
     app.mainloop()

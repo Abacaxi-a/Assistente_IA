@@ -3,8 +3,8 @@ import re
 from modulos.IA_antigravity import JarvisAntigravity
 
 class LlamaIALocal:
-    def __init__(self):
-        self.jarvis = JarvisAntigravity()
+    def __init__(self,app):
+        self.jarvis = JarvisAntigravity(app)
         self.jarvis_tools = [self.jarvis.executar_tarefa_antigravity]
         self.historico_conversa = [
             {
