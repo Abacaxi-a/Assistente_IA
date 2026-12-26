@@ -10,7 +10,6 @@ from google.antigravity import (
     ThinkingLevel,
 )
 from google.antigravity.policy import allow, ask_user, deny
-from modulos.interface.utils import UtilsUI
 load_dotenv()
 
 
@@ -18,9 +17,9 @@ load_dotenv()
 class PermissaoNegadaError(Exception):
     """Interrompe imediatamente a execução quando o usuário nega o comando."""
 
-class JarvisAntigravity(UtilsUI):
-    def __init__(self,app):
-        self.app = app
+class JarvisAntigravity:
+    def __init__(self, pedir_confirmacao=None):
+        self.pedir_confirmacao = pedir_confirmacao
         self._permissao = False
         self.config = LocalAgentConfig(
             system_instructions=(
@@ -56,7 +55,10 @@ class JarvisAntigravity(UtilsUI):
             or tool_call
         )
         print(f"\n[Confirmar comando] {args}")
-        self._permissao = self._tela_autorizacao(self.app,'Jarvis',args)
+        if self.pedir_confirmacao is not None:
+            self._permissao = bool(self.pedir_confirmacao('Jarvis', args))
+        else:
+            self._permissao = False
         if not self._permissao:
             raise PermissaoNegadaError("Usuário negou a execução do comando.")
         return self._permissao

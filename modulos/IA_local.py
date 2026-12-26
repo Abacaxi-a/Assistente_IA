@@ -1,11 +1,37 @@
 import ollama
 import re
+import threading
 from modulos.IA_antigravity import JarvisAntigravity
+from modulos.interface.utils import UtilsUI
 
-class LlamaIALocal:
-    def __init__(self,app):
-        self.jarvis = JarvisAntigravity(app)
-        self.jarvis_tools = [self.jarvis.executar_tarefa_antigravity]
+class LlamaIALocal(UtilsUI):
+    def __init__(self, app):
+        def _pedir_autorizacao(ia: str, comando) -> bool:
+            evento = threading.Event()
+            resultado = {"valor": False}
+
+            def _abrir_tela():
+                try:
+                    resp = self._tela_autorizacao(app, ia, comando)
+                    resultado["valor"] = resp == "s" or resp is True
+                finally:
+                    evento.set()
+
+            app.after(0, _abrir_tela)
+            evento.wait()
+            return resultado["valor"]
+
+        self.jarvis = JarvisAntigravity(pedir_confirmacao=_pedir_autorizacao)
+
+        def executar_tarefa_antigravity(tarefa: str) -> str:
+            """Executa uma tarefa complexa no sistema, como limpar arquivos ou gerar modelos 3D.
+
+            Args:
+                tarefa: Descrição completa e objetiva do que deve ser executado no sistema.
+            """
+            return self.jarvis.executar_tarefa_antigravity(tarefa=tarefa)
+
+        self.jarvis_tools = [executar_tarefa_antigravity]
         self.historico_conversa = [
             {
                 "role": "system",

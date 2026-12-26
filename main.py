@@ -2,7 +2,6 @@ import threading
 import customtkinter as ctk
 from modulos.tts import Transcribe
 from modulos.IA_local import LlamaIALocal
-from modulos.IA_antigravity import JarvisAntigravity
 from modulos.som import VoiceBox
 from modulos.interface.utils import UtilsUI
 from modulos.interface.animate_som import InlineAudioOrb
